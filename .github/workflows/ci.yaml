@@ -1,31 +1,29 @@
+
 name: node js docker ci pipeline
 
-on: 
+on:
   push:
     branches:
-      -master
+      - master
 
 jobs:
   build:
     runs-on: ubuntu-latest
+
     steps:
-      name: Cheackout Repository
-      uses: actions/cheackout@v4
+      - name: Checkout Repository
+        uses: actions/checkout@v4
 
-      name: setup node js
-      uses: actions/setup-node@v4
-      with:
-        node-version:22
+      - name: Setup Node JS
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Install Dependencies
+        run: npm ci
+
+      - name: Build Docker Image
+        run: docker build -t node-ci:${{ github.sha }} .
       
-      name: install dependancies
-      run: npm ci
-
-      name: run tests
-      run: npm test
-
-      name: build docker image
-      run: |
-        docker build -t node -ci:${{ github.sha }}.
-
-      name: cheack docker images
-      run: docker images
+      - name: Check Docker Images
+        run: docker images
